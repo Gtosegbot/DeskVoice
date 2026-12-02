@@ -250,9 +250,9 @@ function OrganizationSwitch({ choices }: { choices: Membership[] }) {
 
 function Brand() {
   return (
-    <Link href="/calls" className="flex items-center gap-2 rounded-xs text-[1.13rem] font-bold tracking-[-0.01em]">
-      <Waveform size={24} weight="duotone" className="text-accent" aria-hidden />
-      DeskVoice
+    <Link href="/calls" className="flex items-center gap-2 rounded-xs text-[1.05rem] font-bold tracking-[-0.01em]">
+      <img src="/logo-disparo-seguro.png" alt="Disparo Seguro Voice" className="h-6 w-auto rounded-xs" />
+      <span>Disparo Seguro Voice</span>
     </Link>
   );
 }

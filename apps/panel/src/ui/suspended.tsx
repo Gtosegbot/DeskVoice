@@ -35,9 +35,9 @@ export function SuspendedShell({ me, organization, children }: { me: Me; organiz
     <MeContext.Provider value={me}>
       <div className="min-h-dvh">
         <header className="flex items-center gap-2 border-b border-line bg-surface px-4 py-3 lg:px-10">
-          <span className="mr-auto flex items-center gap-2 text-[1.13rem] font-bold tracking-[-0.01em]">
-            <Waveform size={24} weight="duotone" className="text-accent" aria-hidden />
-            DeskVoice
+          <span className="mr-auto flex items-center gap-2 text-[1.05rem] font-bold tracking-[-0.01em]">
+            <img src="/logo-disparo-seguro.png" alt="Disparo Seguro Voice" className="h-6 w-auto rounded-xs" />
+            Disparo Seguro Voice
           </span>
           <LocaleSelect />
           <button

@@ -25,7 +25,11 @@ const plexMono = localFont({
   variable: "--font-plex-mono",
 });
 
-export const metadata: Metadata = { title: "DeskVoice" };
+export const metadata: Metadata = {
+  title: "Disparo Seguro Voice",
+  description: "Central telefônica IA omnichannel — Disparo Seguro Voice (DeskVoice)",
+  icons: { icon: "/favicon.png" },
+};
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const jar = await cookies();

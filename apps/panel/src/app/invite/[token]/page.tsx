@@ -74,9 +74,9 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
     <main className="mx-auto grid min-h-dvh max-w-[440px] content-center gap-8 px-5 py-10">
       <div className="rise grid gap-8">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-2 text-[1.2rem] font-bold tracking-[-0.01em]">
-            <Waveform size={28} weight="duotone" className="text-accent" aria-hidden />
-            DeskVoice
+          <span className="flex items-center gap-2 text-[1.13rem] font-bold tracking-[-0.01em]">
+            <img src="/logo-disparo-seguro.png" alt="Disparo Seguro Voice" className="h-7 w-auto rounded-xs" />
+            Disparo Seguro Voice
           </span>
           <LocaleSelect />
         </div>

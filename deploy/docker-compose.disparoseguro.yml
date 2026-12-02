@@ -1,0 +1,32 @@
+# Override Disparo Seguro para DeskVoice (https://deskvoice.disparoseguro.com)
+# Uso: docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.disparoseguro.yml up -d
+
+services:
+  panel:
+    ports:
+      - "3020:3000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.deskvoice.rule=Host(`deskvoice.disparoseguro.com`)"
+      - "traefik.http.routers.deskvoice.entrypoints=web"
+      - "traefik.http.services.deskvoice.loadbalancer.server.port=3000"
+    networks:
+      - internal
+      - disparo_seguro_network
+
+  voice:
+    ports:
+      - "9092:9092"
+      - "8090:8090"
+    environment:
+      - WACALLS_API_URL=${WACALLS_API_URL:-https://calls.disparoseguro.com}
+      - WACALLS_API_KEY=${WACALLS_API_KEY:-AstraCallsDisparo2026}
+      - SOCIALHUB_WEBHOOK_URL=${SOCIALHUB_WEBHOOK_URL:-https://socialhub.disparoseguro.com/api/webhooks/deskvoice}
+      - DESKCRM_WEBHOOK_URL=${DESKCRM_WEBHOOK_URL:-http://deskcrm:3000/api/v1/webhooks/deskvoice}
+    networks:
+      - internal
+      - disparo_seguro_network
+
+networks:
+  disparo_seguro_network:
+    external: true
