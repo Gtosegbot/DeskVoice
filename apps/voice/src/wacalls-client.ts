@@ -20,6 +20,18 @@ import { messageOf, silentLogger, type Logger } from "./log";
  * seções 2 e 8. Nada daqui foi medido contra o WaCalls rodando.
  */
 export const WACALLS_URL = "http://wacalls:8080";
+
+/**
+ * Endereços aceitos em `WACALLS_API_URL`. É uma lista fechada, não uma URL livre: o token vai no
+ * cabeçalho de toda requisição, e um endereço vindo de configuração sem cerca o mandaria para
+ * qualquer host. `internal` é o serviço da própria instalação; `external` é o AstraCalls
+ * compartilhado (`calls.disparoseguro.com`), usado como segunda opção.
+ */
+const WACALLS_URLS = {
+  internal: WACALLS_URL,
+  external: "https://calls.disparoseguro.com",
+} as const;
+
 const TIMEOUT_MS = 10_000;
 
 export type WacallsErrorCode =
@@ -54,7 +66,15 @@ export interface WacallsOptions {
   timeoutMs?: number;
 }
 
-export const wacallsFromEnv = (): WacallsOptions => ({ token: process.env.WACALLS_API_TOKEN ?? "" });
+export const wacallsFromEnv = (): WacallsOptions => {
+  const alvo = (process.env.WACALLS_API_URL ?? "").trim();
+  if (!alvo) return { token: process.env.WACALLS_API_TOKEN ?? "" };
+  const baseUrl = WACALLS_URLS[alvo as keyof typeof WACALLS_URLS];
+  if (!baseUrl) {
+    throw new Error(`WACALLS_API_URL inválido: use ${Object.keys(WACALLS_URLS).join(" | ")}`);
+  }
+  return { token: process.env.WACALLS_API_TOKEN ?? "", baseUrl };
+};
 
 /**
  * O nome da sessão no WaCalls: o id INTEIRO da organização. O primeiro QR Code sai no SSE antes de a

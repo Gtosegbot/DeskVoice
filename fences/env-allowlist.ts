@@ -29,6 +29,9 @@ export const ENV_ALLOWLIST: Record<string, "generated" | "default"> = {
   // Token com que o processo de voz fala com o WaCalls (ligação pelo WhatsApp). Fica em `deploy/.env`,
   // e o Compose o entrega só à voz e ao `wacalls`; o painel nunca o recebe.
   WACALLS_API_TOKEN: "generated",
+  // Segunda opção de serviço de chamada: `internal` (o WaCalls da instalação) ou `external`
+  // (`calls.disparoseguro.com`). Ausente = `internal`, então a instalação sobe sem ela.
+  WACALLS_API_URL: "default",
   APP_DB_PASSWORD: "generated",
   SYSTEM_DB_PASSWORD: "generated",
 
