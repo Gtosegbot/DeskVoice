@@ -19,10 +19,13 @@ services:
       - "9092:9092"
       - "8090:8090"
     environment:
-      - WACALLS_API_URL=${WACALLS_API_URL:-https://calls.disparoseguro.com}
-      - WACALLS_API_KEY=${WACALLS_API_KEY:-AstraCallsDisparo2026}
-      - SOCIALHUB_WEBHOOK_URL=${SOCIALHUB_WEBHOOK_URL:-https://socialhub.disparoseguro.com/api/webhooks/deskvoice}
-      - DESKCRM_WEBHOOK_URL=${DESKCRM_WEBHOOK_URL:-http://deskcrm:3000/api/v1/webhooks/deskvoice}
+      # `internal` = WaCalls da propria instalacao; `external` = AstraCalls compartilhado.
+      # O processo so aceita esses dois valores (apps/voice/src/wacalls-client.ts): endereco
+      # de configuracao levaria o token para qualquer host.
+      - WACALLS_API_URL=${WACALLS_API_URL:-external}
+      - WACALLS_API_TOKEN=${WACALLS_API_TOKEN:-}
+      - SOCIALHUB_WEBHOOK_URL=${SOCIALHUB_WEBHOOK_URL:-}
+      - DESKCRM_WEBHOOK_URL=${DESKCRM_WEBHOOK_URL:-}
     networks:
       - internal
       - disparo_seguro_network

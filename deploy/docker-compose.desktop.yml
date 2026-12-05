@@ -1,0 +1,19 @@
+# Override para Docker Desktop nesta maquina.
+#
+# 5060/udp ja e do LiveKit SIP do Hub (`ds_livekit_sip`), que publica
+# 5060 e 10000-10100. O Asterisk do DeskVoice sobe em 5062 no host; a faixa
+# RTP 20000-20100 nao colide com a do LiveKit.
+#
+# `!override` substitui a lista do compose base em vez de somar a ela —
+# sem isso a porta 5060 continuaria sendo publicada e o bind falharia.
+services:
+  asterisk:
+    ports: !override
+      - "5062:5060/udp"
+      - "20000-20100:20000-20100/udp"
+
+  voice:
+    volumes:
+      # A imagem publicada nao tem o suporte a `WACALLS_API_URL=external` (commit 87581bd).
+      # Enquanto o build local nao substituir a imagem, o arquivo vem do repositorio.
+      - ../apps/voice/src/wacalls-client.ts:/app/apps/voice/src/wacalls-client.ts:ro
