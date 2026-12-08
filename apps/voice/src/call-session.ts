@@ -107,6 +107,7 @@ import {
   sessionConfig,
 } from "./session-config";
 import { createTurnLatencyMeter } from "./turn-latency";
+import { notifyCallEvent } from "./webhook-notifier";
 import { MIN_FREE_BYTES_TO_RECORD, freeBytes, startRecording, type Recording } from "./recording";
 import { CALLER_HANGUP, noticeUnansweredTransfer } from "./transfer-notice";
 import { failureTone, realSchedule, type CallTransport, type Schedule, type TransferOutcome } from "./transport";
@@ -463,7 +464,39 @@ export function startCallSession(deps: CallSessionDeps, input: CallSessionInput)
   // Cada consulta confirma na hora: a aprovação pedida aparece no painel enquanto a ferramenta
   // ainda espera a decisão.
   const q = serialQuery(autoCommitOrgQuery(deps.db, organizationId));
-  const event = (kind: CallEventKind, payload: object): Promise<void> => recordEvent(q, callId, kind, payload, clock.now());
+  const event = async (kind: CallEventKind, payload: object): Promise<void> => {
+    await recordEvent(q, callId, kind, payload, clock.now());
+    // Eventos de ciclo de vida da chamada são encaminhados aos webhooks externos
+    // (SOCIALHUB_WEBHOOK_URL e DESKCRM_WEBHOOK_URL). Falhas de rede não afetam a chamada.
+    if (kind === "call_started" || kind === "call_answered" || kind === "call_ended") {
+      void notifyCallEvent(
+        {
+          event_type: kind,
+          external_id: callId,
+          organization_id: organizationId,
+          phone_number:
+            kind === "call_started"
+              ? (payload as { from?: string | null })?.from ?? null
+              : null,
+          direction:
+            kind === "call_started"
+              ? (payload as { direction?: "inbound" | "outbound" | null })?.direction ?? null
+              : null,
+          status:
+            kind === "call_ended"
+              ? (payload as { status?: string | null })?.status ?? null
+              : null,
+          started_at:
+            kind === "call_started" ? clock.now().toISOString() : null,
+          ended_at:
+            kind === "call_ended" ? clock.now().toISOString() : null,
+          duration_seconds:
+            kind === "call_ended" ? (payload as { seconds?: number | null })?.seconds ?? null : null,
+        },
+        log,
+      ).catch(() => undefined);
+    }
+  };
   const logFailure = (what: string) => (error: unknown) => log("error", what, { error: messageOf(error) });
 
   /** O agente em que a ligação está agora. Muda numa passagem (`transfer_to_agent`). */
